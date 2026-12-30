@@ -99,8 +99,8 @@
     byId("gpu-status").style.color = gpuAvailable ? "var(--up)" : "var(--muted)";
     byId("current-count").textContent = currentDefaults.length + " model" + (currentDefaults.length === 1 ? "" : "s");
     byId("gpu-note").textContent = gpuAvailable
-      ? "GPU detected: large Chronos and Kronos checkpoints are recommended."
-      : "No GPU detected: smaller Kronos and Chronos checkpoints are recommended.";
+      ? "GPU detected: large Chronos and Forecast-Anything checkpoints are recommended."
+      : "No GPU detected: smaller Forecast-Anything and Chronos checkpoints are recommended.";
     byId("btn-reset").textContent = gpuAvailable ? "Reset to GPU defaults" : "Reset to CPU defaults";
 
     renderModelList();

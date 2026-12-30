@@ -15,7 +15,7 @@ def main():
         if "tokenizer_id" in spec:
             kronos.add((spec["tokenizer_id"], spec["tokenizer_revision"]))
     series = {(spec["model_id"], spec["model_revision"]) for spec in SERIES_MODELS.values()}
-    # The legacy UI and examples load Kronos repositories without an explicit revision.
+    # The legacy UI and examples load Forecast-Anything repositories without an explicit revision.
     legacy = {(repo_id, "main") for repo_id, _ in kronos}
     downloads = sorted(kronos | series | legacy)
     failures = 0

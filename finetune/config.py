@@ -77,7 +77,7 @@ class Config:
             # It is highly recommended to load secrets from environment variables
             # for security purposes. Example: os.getenv("COMET_API_KEY")
             "api_key": "YOUR_COMET_API_KEY",
-            "project_name": "Kronos-Finetune-Demo",
+            "project_name": "Forecast-Anything-Finetune-Demo",
             "workspace": "your_comet_workspace" # TODO: Change to your Comet ML workspace name
         }
         self.comet_tag = 'finetune_demo'

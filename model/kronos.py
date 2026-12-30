@@ -179,7 +179,7 @@ class KronosTokenizer(nn.Module, PyTorchModelHubMixin):
 
 class Kronos(nn.Module, PyTorchModelHubMixin):
     """
-    Kronos Model.
+    Forecast-Anything Model.
 
     Args:
         s1_bits (int): Number of bits for pre tokens.

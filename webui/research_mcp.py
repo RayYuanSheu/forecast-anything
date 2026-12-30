@@ -1,4 +1,4 @@
-"""MCP adapter for an already running Kronos stock research dashboard."""
+"""MCP adapter for an already running Forecast-Anything stock research dashboard."""
 
 import argparse
 import hmac
@@ -39,13 +39,13 @@ class ResearchClient:
                 options = {"params": payload} if method == "GET" else {"json": payload}
                 response = await client.request(method, "/api/research/" + path, **options)
         except httpx.HTTPError as error:
-            raise ToolError("Could not reach the local Kronos research API. Check that the dashboard is running.") from error
+            raise ToolError("Could not reach the local Forecast-Anything research API. Check that the dashboard is running.") from error
         try:
             body = response.json()
         except ValueError:
             body = {}
         if not response.is_success:
-            raise ToolError(body.get("error", f"Kronos returned HTTP {response.status_code}."))
+            raise ToolError(body.get("error", f"Forecast-Anything returned HTTP {response.status_code}."))
         return body
 
 
@@ -84,7 +84,7 @@ def forecast_request(symbol, cutoff, interval, source, lookback, horizon, datase
 def create_server(client=None, host="127.0.0.1", port=7071):
     api = client or ResearchClient()
     server = FastMCP(
-        "Kronos research", host=host, port=port, stateless_http=True, json_response=True,
+        "Forecast-Anything research", host=host, port=port, stateless_http=True, json_response=True,
         instructions=(
             "Research US equities with the local Forecast Anything stock dashboard. "
             "Call get_config or check_forecast_availability before forecasting. "

@@ -9,7 +9,7 @@ DEFAULT_CSV = REPO_ROOT / "tests" / "data" / "regression_input.csv"
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Run a Kronos forecast on a CSV file.")
+    parser = argparse.ArgumentParser(description="Run a Forecast-Anything forecast on a CSV file.")
     parser.add_argument(
         "csv",
         nargs="?",

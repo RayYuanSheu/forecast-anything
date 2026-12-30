@@ -263,7 +263,7 @@ class SequentialTrainer:
     
     def run_training(self):
         if self.rank == 0:
-            print("Starting Kronos model sequential fine-tuning training")
+            print("Starting Forecast-Anything model sequential fine-tuning training")
             print(f"Experiment name: {self.config.experiment_name}")
             print(f"Experiment description: {self.config.experiment_description}")
         
@@ -317,7 +317,7 @@ class SequentialTrainer:
 
 
 def main():
-    parser = argparse.ArgumentParser(description='Kronos Model Sequential Fine-tuning Training')
+    parser = argparse.ArgumentParser(description='Forecast-Anything Model Sequential Fine-tuning Training')
     parser.add_argument('--config', type=str, default='config.yaml', 
                        help='Configuration file path (default: config.yaml)')
     parser.add_argument('--skip-tokenizer', action='store_true', 

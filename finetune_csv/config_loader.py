@@ -245,7 +245,7 @@ class CustomFinetuneConfig:
     def print_config_summary(self):
 
         print("=" * 60)
-        print("Kronos finetuning configuration summary")
+        print("Forecast-Anything finetuning configuration summary")
         print("=" * 60)
         print(f"Experiment name: {self.exp_name}")
         print(f"Data path: {self.data_path}")

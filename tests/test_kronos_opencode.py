@@ -41,7 +41,7 @@ def test_opencode_reads_the_same_saved_replay(research_api, tmp_path):
             body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
             tools = {item["function"]["name"] for item in body.get("tools", []) if "function" in item}
             count = len(requests)
-            delta = {"role": "assistant", "content": "Kronos replay check"}
+            delta = {"role": "assistant", "content": "Forecast-Anything replay check"}
             finish = "stop"
             if "kronos_get_run" in tools:
                 requests.append(body)
@@ -80,7 +80,7 @@ def test_opencode_reads_the_same_saved_replay(research_api, tmp_path):
             "name": "Fixture", "package": "@opencode/ai/providers/openai-compatible",
             "settings": {"baseURL": f"http://127.0.0.1:{server.server_port}/v1", "apiKey": "local-fixture"},
             "models": {"kronos-test": {
-                "modelID": "kronos-test", "name": "Kronos fixture",
+                "modelID": "kronos-test", "name": "Forecast-Anything fixture",
                 "capabilities": {"tools": True, "input": ["text"], "output": ["text"]},
                 "limit": {"context": 32768, "output": 1024},
             }},

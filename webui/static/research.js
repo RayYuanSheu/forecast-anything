@@ -77,7 +77,7 @@ let pollVersion = 0;
 async function api(path, options) {
   const response = await fetch("/api/research/" + path, options);
   const body = await response.json();
-  if (!response.ok) throw new Error(body.error || "Kronos could not complete the request.");
+  if (!response.ok) throw new Error(body.error || "Forecast-Anything could not complete the request.");
   return body;
 }
 
@@ -915,7 +915,7 @@ function renderRun(value, pending) {
     ? "forecasts/" + encodeURIComponent(value.id) : null, false, value.request.mode === "replay");
   if (!result) {
     facts("forecast-facts", details);
-    setForecastStatus(run.error || ({queued: "Forecast queued…", running: "Kronos is running…"}[run.state] ?? run.state),
+    setForecastStatus(run.error || ({queued: "Forecast queued…", running: "Forecast-Anything is running…"}[run.state] ?? run.state),
       {pending, error: run.state === "failed"});
     return;
   }
@@ -984,6 +984,21 @@ async function followRun(value, version) {
   }
 }
 
+function formatCall(side, change, horizon) {
+  const bars = `${horizon} ${horizon === 1 ? "bar" : "bars"}`;
+  const direction = change >= 0 ? "+" : "-";
+  return `${side}, ${direction}${money.format(Math.abs(change))} over ${bars}`;
+}
+
+function comparisonCall(entry) {
+  const signal = entry.result?.signal;
+  if (signal) return formatCall(signal.side, signal.forecast - signal.baseline, signal.horizon);
+  const points = entry.result?.forecast;
+  if (!points?.length) return "—";
+  const baseline = points[0].baseline ?? points[0].close;
+  return formatCall("—", points.at(-1).close - baseline, points.length);
+}
+
 function sortComparisonEntries(entries) {
   if (!comparisonSort.column) return;
   const dir = comparisonSort.direction === "asc" ? 1 : -1;
@@ -1030,7 +1045,7 @@ function renderComparison(value) {
   const view = byId("comparison-results");
   view.hidden = !entries.length;
   const table = document.createElement("table");
-  const headings = ["Model", "Status", "Final predicted close"];
+  const headings = ["Model", "Status", "Final predicted close", "Call"];
   const sortableColumns = new Set(["Model", "Final predicted close"]);
   const replay = value.request.mode === "replay";
   const head = table.createTHead().insertRow();
@@ -1066,7 +1081,7 @@ function renderComparison(value) {
   for (const entry of entries) {
     const close = entry.result ? entry.result.forecast.at(-1).close : null;
     const cells = [entry.name, entry.error || entry.state,
-      close != null ? money.format(close) : "—"];
+      close != null ? money.format(close) : "—", comparisonCall(entry)];
     const row = body.insertRow();
     for (const cell of cells) row.insertCell().textContent = cell;
   }
@@ -1380,9 +1395,8 @@ function syncModel() {
   const lookback = field(forecastForm, "lookback");
   const keys = forecastModels();
   const limit = Math.min(...keys.map(value => config.models[value].context_length));
-  lookback.max = limit;
-  if (keys.length === 1 && Number(lookback.value) > limit) lookback.value = limit;
-  byId("model-context").textContent = "Up to " + limit.toLocaleString() + " input bars" +
+  lookback.removeAttribute("max");
+  byId("model-context").textContent = "Uses up to " + limit.toLocaleString() + " input bars (longer input is trimmed)" +
     (model.base_model ? ` · ${model.symbol} · ${model.interval} · trained through ${model.train_end}`
       : model.provider === "timesfm" ? " · Close only" : "");
   byId("model-comparison").querySelector("summary").textContent =

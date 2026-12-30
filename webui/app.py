@@ -20,7 +20,7 @@ try:
     MODEL_AVAILABLE = True
 except ImportError:
     MODEL_AVAILABLE = False
-    print("Warning: Kronos model cannot be imported, will use simulated data for demonstration")
+    print("Warning: Forecast-Anything model cannot be imported, will use simulated data for demonstration")
 
 app = Flask(__name__)
 app.register_blueprint(research)
@@ -409,7 +409,7 @@ def predict():
         # Perform prediction
         if MODEL_AVAILABLE and predictor is not None:
             try:
-                # Use real Kronos model
+                # Use real Forecast-Anything model
                 # Only use necessary columns: OHLCV, excluding amount
                 required_cols = ['open', 'high', 'low', 'close']
                 if 'volume' in df.columns:
@@ -442,15 +442,15 @@ def predict():
                     end_timestamp = time_range_df['timestamps'].iloc[lookback+pred_len-1]
                     time_span = end_timestamp - start_timestamp
                     
-                    prediction_type = f"Kronos model prediction (within selected window: first {lookback} data points for prediction, last {pred_len} data points for comparison, time span: {time_span})"
+                    prediction_type = f"Forecast-Anything model prediction (within selected window: first {lookback} data points for prediction, last {pred_len} data points for comparison, time span: {time_span})"
                 else:
                     # Use latest data
                     x_df = df.iloc[:lookback][required_cols]
                     x_timestamp = df.iloc[:lookback]['timestamps']
                     y_timestamp = df.iloc[lookback:lookback+pred_len]['timestamps']
-                    prediction_type = "Kronos model prediction (latest data)"
+                    prediction_type = "Forecast-Anything model prediction (latest data)"
                 
-                # Ensure timestamps are Series format, not DatetimeIndex, to avoid .dt attribute error in Kronos model
+                # Ensure timestamps are Series format, not DatetimeIndex, to avoid .dt attribute error in Forecast-Anything model
                 if isinstance(x_timestamp, pd.DatetimeIndex):
                     x_timestamp = pd.Series(x_timestamp, name='timestamps')
                 if isinstance(y_timestamp, pd.DatetimeIndex):
@@ -467,9 +467,9 @@ def predict():
                 )
                 
             except Exception as e:
-                return jsonify({'error': f'Kronos model prediction failed: {str(e)}'}), 500
+                return jsonify({'error': f'Forecast-Anything model prediction failed: {str(e)}'}), 500
         else:
-            return jsonify({'error': 'Kronos model not loaded, please load model first'}), 400
+            return jsonify({'error': 'Forecast-Anything model not loaded, please load model first'}), 400
         
         # Prepare actual data for comparison (if exists)
         actual_data = []
@@ -605,12 +605,12 @@ def predict():
 
 @app.route('/api/load-model', methods=['POST'])
 def load_model():
-    """Load Kronos model"""
+    """Load Forecast-Anything model"""
     global tokenizer, model, predictor
     
     try:
         if not MODEL_AVAILABLE:
-            return jsonify({'error': 'Kronos model library not available'}), 400
+            return jsonify({'error': 'Forecast-Anything model library not available'}), 400
         
         data = request.get_json()
         model_key = data.get('model_key', 'kronos-small')
@@ -621,7 +621,7 @@ def load_model():
         
         model_config = AVAILABLE_MODELS[model_key]
         
-        # Amazon Chronos models are not supported by the legacy Kronos UI.
+        # Amazon Chronos models are not supported by the legacy Forecast-Anything UI.
         # Use the research dashboard (http://127.0.0.1:7070/research) for Chronos forecasts.
         if model_config.get("provider") == "chronos":
             return jsonify({
@@ -666,7 +666,7 @@ def get_model_status():
             return jsonify({
                 'available': True,
                 'loaded': True,
-                'message': 'Kronos model loaded and available',
+                'message': 'Forecast-Anything model loaded and available',
                 'current_model': {
                     'name': predictor.model.__class__.__name__,
                     'device': str(next(predictor.model.parameters()).device)
@@ -676,20 +676,20 @@ def get_model_status():
             return jsonify({
                 'available': True,
                 'loaded': False,
-                'message': 'Kronos model available but not loaded'
+                'message': 'Forecast-Anything model available but not loaded'
             })
     else:
         return jsonify({
             'available': False,
             'loaded': False,
-            'message': 'Kronos model library not available, please install related dependencies'
+            'message': 'Forecast-Anything model library not available, please install related dependencies'
         })
 
 if __name__ == '__main__':
     print("Starting Forecast Anything WebUI...")
     print(f"Model availability: {MODEL_AVAILABLE}")
     if MODEL_AVAILABLE:
-        print("Tip: You can load Kronos model through /api/load-model endpoint")
+        print("Tip: You can load Forecast-Anything model through /api/load-model endpoint")
     else:
         print("Tip: Will use simulated data for demonstration")
     

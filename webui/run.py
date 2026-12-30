@@ -54,10 +54,10 @@ def main():
     try:
         sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
         from model import Kronos, KronosTokenizer, KronosPredictor
-        print("✅ Kronos model library available")
+        print("✅ Forecast-Anything model library available")
         model_available = True
     except ImportError:
-        print("⚠️  Kronos model library not available, will use simulated prediction")
+        print("⚠️  Forecast-Anything model library not available, will use simulated prediction")
         model_available = False
     
     # Start Flask application

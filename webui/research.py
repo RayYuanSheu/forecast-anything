@@ -121,9 +121,6 @@ class ForecastQuery(DataSelection):
             raise ValueError("The latest-bar timestamp must be between 1900 and 2100.")
         if self.cutoff_adjustment is not None and self.mode != "replay":
             raise ValueError("An adjusted cutoff requires Historical replay.")
-        model = AVAILABLE_MODELS.get(self.model_key)
-        if model and self.lookback > model["context_length"]:
-            raise ValueError(f"{model['name']} supports at most {model['context_length']} input bars.")
         return self
 
 
@@ -434,8 +431,6 @@ class ResearchService:
 
     def validate_model(self, key, interval, lookback, as_of=None):
         model = self.resolve_model(key)
-        if lookback > model["context_length"]:
-            raise ResearchError(f"{model['name']} supports at most {model['context_length']} input bars.")
         if model.get("interval", interval) != interval:
             raise ResearchError(f"{model['name']} was trained for the {model['interval']} interval.")
         if as_of is not None and model.get("validation_end") and as_of < date.fromisoformat(model["validation_end"]):
@@ -659,7 +654,7 @@ class ResearchService:
             result = json.dumps(self.forecast(query), allow_nan=False)
         except Exception as error:
             LOG.exception("Forecast %s failed", key)
-            message = str(error) if isinstance(error, ResearchError) else "Kronos could not complete the forecast. Check the server log."
+            message = str(error) if isinstance(error, ResearchError) else "Forecast-Anything could not complete the forecast. Check the server log."
             with closing(self.market.connect()) as db, db:
                 db.execute(
                     "UPDATE runs SET state='failed', error=?, updated=CURRENT_TIMESTAMP WHERE id=?",
@@ -789,6 +784,11 @@ class ResearchService:
         return self.predict_distribution(history, timestamps, key)[0]
 
     def predict_distribution(self, history, timestamps, key, sample_count=1):
+        # Trim input to the model's context window instead of failing when the
+        # caller requested more bars than the model can accept.
+        context_length = self.resolve_model(key).get("context_length")
+        if context_length and len(history) > context_length:
+            history = history.tail(context_length)
         if key == TIMESFM_KEY:
             median, p10, p90 = self.timesfm(history.close.to_numpy(), len(timestamps))
             return median, None, p10, p90

@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Kronos Web UI startup script
+# Forecast-Anything Web UI startup script
 
 echo "🚀 Starting Kronos Web UI..."
 echo "================================"

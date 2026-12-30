@@ -3,7 +3,7 @@
 prediction_cn_markets_day.py
 
 Description:
-    Predicts future daily K-line (1D) data for A-share markets using Kronos model and akshare.
+    Predicts future daily K-line (1D) data for A-share markets using Forecast-Anything model and akshare.
     The script automatically downloads the latest historical data, cleans it, and runs model inference.
 
 Usage:
@@ -144,7 +144,7 @@ def plot_result(df_hist, df_pred, symbol):
     plt.figure(figsize=(12, 6))
     plt.plot(df_hist["date"], df_hist["close"], label="Historical", color="blue")
     plt.plot(df_pred["date"], df_pred["close"], label="Predicted", color="red", linestyle="--")
-    plt.title(f"Kronos Prediction for {symbol}")
+    plt.title(f"Forecast-Anything Prediction for {symbol}")
     plt.xlabel("Date")
     plt.ylabel("Close Price")
     plt.legend()
@@ -157,7 +157,7 @@ def plot_result(df_hist, df_pred, symbol):
 
 
 def predict_future(symbol):
-    print(f"🚀 Loading Kronos tokenizer:{TOKENIZER_PRETRAINED} model:{MODEL_PRETRAINED} ...")
+    print(f"🚀 Loading Forecast-Anything tokenizer:{TOKENIZER_PRETRAINED} model:{MODEL_PRETRAINED} ...")
     tokenizer = KronosTokenizer.from_pretrained(TOKENIZER_PRETRAINED)
     model = Kronos.from_pretrained(MODEL_PRETRAINED)
     predictor = KronosPredictor(model, tokenizer, device=DEVICE, max_context=MAX_CONTEXT)
@@ -199,7 +199,7 @@ def predict_future(symbol):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Kronos stock prediction script")
+    parser = argparse.ArgumentParser(description="Forecast-Anything stock prediction script")
     parser.add_argument("--symbol", type=str, default="000001", help="Stock code")
     args = parser.parse_args()
 

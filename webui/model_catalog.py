@@ -1,4 +1,4 @@
-"""Published checkpoints supported by the web UI (Kronos + Amazon Chronos)."""
+"""Published checkpoints supported by the web UI (Forecast-Anything + Amazon Chronos)."""
 
 import subprocess
 from pathlib import Path
@@ -8,6 +8,7 @@ import yaml
 
 
 ModelKey = Literal[
+    "kronos-mini",
     "kronos-small",
     "kronos-base",
     "chronos-3-small",
@@ -25,7 +26,9 @@ DEFAULT_MODELS_PATH = DEFAULT_MODELS_DIR / "models-config.yaml"
 
 # Recommended default models when a GPU is detected.
 GPU_DEFAULT_MODELS: list[str] = [
+    "chronos-3-small",
     "chronos-3-base",
+    "kronos-base",
     "timesfm-3.0",
 ]
 
@@ -33,6 +36,7 @@ GPU_DEFAULT_MODELS: list[str] = [
 CPU_DEFAULT_MODELS: list[str] = [
     "chronos-3-small",
     "chronos-3-base",
+    "kronos-mini",
     "kronos-small",
     "kronos-base",
     "timesfm-3.0",
@@ -40,6 +44,17 @@ CPU_DEFAULT_MODELS: list[str] = [
 
 
 KRONOS_MODELS = {
+    "kronos-mini": {
+        "name": "Kronos-mini",
+        "model_id": "NeoQuasar/Kronos-mini",
+        "model_revision": "f4e68697d9d5aed55cef5c96aabc3376bcad9f81",
+        "tokenizer_id": "NeoQuasar/Kronos-Tokenizer-2k",
+        "tokenizer_revision": "26966d0035065a0cae0ebad7af8ece35bc1fb51c",
+        "context_length": 2048,
+        "params": "4.1M",
+        "description": "Smallest checkpoint with the longest context window",
+        "provider": "kronos",
+    },
     "kronos-small": {
         "name": "Kronos-small",
         "model_id": "NeoQuasar/Kronos-small",
@@ -59,7 +74,7 @@ KRONOS_MODELS = {
         "tokenizer_revision": BASE_TOKENIZER_REVISION,
         "context_length": 512,
         "params": "102.3M",
-        "description": "Largest Kronos checkpoint",
+        "description": "Largest Forecast-Anything checkpoint",
         "provider": "kronos",
     },
 }

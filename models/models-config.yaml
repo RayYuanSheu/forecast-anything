@@ -1,2 +1,5 @@
 default_models:
+- chronos-3-small
+- chronos-3-base
+- kronos-base
 - timesfm-3.0

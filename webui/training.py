@@ -1,4 +1,4 @@
-"""Fine-tune a Kronos predictor while retaining its published tokenizer."""
+"""Fine-tune a Forecast-Anything predictor while retaining its published tokenizer."""
 
 import math
 from pathlib import Path

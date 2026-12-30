@@ -3,7 +3,7 @@
 from .research import SOURCE_LABELS
 
 
-API_TITLE = "Kronos Forecast Anything Stock API"
+API_TITLE = "Forecast-Anything Forecast Anything Stock API"
 API_VERSION = "1.0.0"
 
 INTERVALS = ["1m", "5m", "15m", "1h", "1d"]
@@ -422,7 +422,7 @@ def openapi_document():
             "post": {
                 "tags": ["Jobs"],
                 "summary": "Queue a fine-tuning job",
-                "description": "Fine-tunes a Kronos checkpoint on the selected range and registers it as an unpublished tuned model.",
+                "description": "Fine-tunes a Forecast-Anything checkpoint on the selected range and registers it as an unpublished tuned model.",
                 "requestBody": {"required": True, "content": {"application/json": {"schema": {"type": "object"}}}},
                 "responses": {"202": _json("Queued fine-tune job.", {"$ref": "#/components/schemas/Job"}), **_common_errors()},
             }

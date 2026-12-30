@@ -367,7 +367,7 @@ def train_model(model, tokenizer, device, config, save_dir, logger):
 def main():
     import argparse
     
-    parser = argparse.ArgumentParser(description='Kronos Basemodel Fine-tuning Training')
+    parser = argparse.ArgumentParser(description='Forecast-Anything Basemodel Fine-tuning Training')
     parser.add_argument('--config', type=str, default='config.yaml', 
                        help='Configuration file path (default: config.yaml)')
     args = parser.parse_args()

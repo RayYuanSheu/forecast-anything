@@ -422,15 +422,24 @@ def test_dashboard_history_and_saved_run(service):
         assert client.get("/api/research/history", headers={"Host": "outside.example"}).status_code == 403
 
 
-def test_model_selection_controls_context_checkpoint_and_saved_identity(service):
+def test_model_selection_controls_context_checkpoint_and_saved_identity(service, monkeypatch):
+    calls = {}
+    original = service.forecaster
+
+    def recording(history, timestamps, model_key, sample_count=1):
+        calls[model_key] = len(history)
+        return original(history, timestamps, model_key, sample_count=sample_count)
+
+    monkeypatch.setattr(service, "forecaster", recording)
     with app.test_client() as client:
-        assert client.post("/api/research/forecasts", json=REPLAY | {
-            "model_key": "kronos-base", "lookback": 600,
-        }).status_code == 400
         queued_mini = client.post("/api/research/forecasts", json=REPLAY | {
             "model_key": "kronos-small", "lookback": 400,
         }).json
-        queued_base = client.post("/api/research/forecasts", json=REPLAY | {"model_key": "kronos-base"}).json
+        trimmed_base = client.post("/api/research/forecasts", json=REPLAY | {
+            "model_key": "kronos-base", "lookback": 600,
+        })
+        assert trimmed_base.status_code == 202
+        queued_base = trimmed_base.json
         assert queued_mini["id"] != queued_base["id"]
         for _ in range(120):
             mini = service.get_run(queued_mini["id"])
@@ -440,6 +449,8 @@ def test_model_selection_controls_context_checkpoint_and_saved_identity(service)
             time.sleep(.025)
         assert mini["state"] == base["state"] == "completed"
         assert len(mini["result"]["history"]) == 400
+        assert len(base["result"]["history"]) == 600
+        assert calls["kronos-base"] == AVAILABLE_MODELS["kronos-base"]["context_length"]
         assert mini["result"]["tokenizer"] == "NeoQuasar/Kronos-Tokenizer-base"
         assert base["result"]["model_revision"] == AVAILABLE_MODELS["kronos-base"]["model_revision"]
         assert mini["result"]["forecast"][0]["close"] != base["result"]["forecast"][0]["close"]
